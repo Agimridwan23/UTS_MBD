@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  postgres_agim037:
+    image: postgres:15
+    container_name: postgres_agim037
+    env_file:
+      - .env
+    ports:
+      - "22037:5432"
+    volumes:
+      - postgres_data_agim037:/var/lib/postgresql/data
+      - ./sql:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  pgadmin_agim037:
+    image: dpage/pgadmin4:latest
+    container_name: pgadmin_agim037
+    env_file:
+      - .env
+    ports:
+      - "44037:80"
+    depends_on:
+      - postgres_agim037
+
+volumes:
+  postgres_data_agim037:
